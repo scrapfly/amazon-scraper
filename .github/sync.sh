@@ -8,6 +8,8 @@ previous=$(awk '$1=="source" {print $2}' UPSTREAM)
 [[ $previous =~ ^[0-9a-f]{40}$ ]]
 git -C "$upstream" merge-base --is-ancestor "$previous" "$source_sha"
 git diff --quiet HEAD --
+# Review the required job list if the upstream test contract changed.
+git -C "$upstream" diff --quiet "$previous" "$source_sha" -- "$prefix/test.py"
 git -C "$upstream" diff --quiet "$previous" "$source_sha" -- LICENSE
 test "$(git hash-object LICENSE)" = "$(git -C "$upstream" rev-parse "$source_sha:LICENSE")"
 tree=$(git -C "$upstream" rev-parse "$source_sha:$prefix")
