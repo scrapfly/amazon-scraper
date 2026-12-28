@@ -16,10 +16,19 @@ tree=$(git -C "$upstream" rev-parse "$source_sha:$prefix")
 split=$(git -C "$upstream" subtree split --quiet --prefix="$prefix" "$source_sha")
 test "$(git -C "$upstream" rev-parse "$split^{tree}")" = "$tree"
 
+project() {
+  local revision=$1 file=$2
+  if [[ ${file##*/} == pyproject.toml ]]; then
+    git -C "$upstream" show "$revision:$file" | sed -E 's/^license = "(NPOS-3[.]0|NPOS_3[.]0)"$/license = "NPOSL-3.0"/'
+  else
+    git -C "$upstream" show "$revision:$file"
+  fi
+}
+
 for file in amazon.py pyproject.toml; do
   test "$(git -C "$upstream" ls-tree "$split" -- "$file" | cut -d' ' -f1)" = 100644
   test -f "$file" && test ! -L "$file" || exit 1
-  test "$(git hash-object "$file")" = "$(git -C "$upstream" rev-parse "$previous:$prefix/$file")"
+  test "$(git hash-object "$file")" = "$(project "$previous" "$prefix/$file" | git hash-object --stdin)"
 done
 
 if git -C "$upstream" diff --quiet "$previous" "$source_sha" -- "$prefix/amazon.py" "$prefix/pyproject.toml"; then
@@ -27,7 +36,7 @@ if git -C "$upstream" diff --quiet "$previous" "$source_sha" -- "$prefix/amazon.
   exit 0
 fi
 for file in amazon.py pyproject.toml; do
-  git -C "$upstream" show "$split:$file" > "$file"
+  project "$split" "$file" > "$file"
 done
 printf 'source %s\nprefix %s\nsplit %s\ntree %s\n' "$source_sha" "$prefix" "$split" "$tree" > UPSTREAM
 git add -- amazon.py pyproject.toml UPSTREAM
