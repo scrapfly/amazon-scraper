@@ -1,0 +1,13 @@
+[
+  {
+    "asin": "SAMPLE0001",
+    "name": "Stoneware coffee mug",
+    "style": "Blue, 350 ml",
+    "description": "A blue mug with a wide handle.",
+    "stars": "4.5 out of 5 stars",
+    "rating_count": "128",
+    "features": ["Dishwasher safe", "350 ml"],
+    "images": [],
+    "info_table": {"Color": "Blue", "Material": "Stoneware"}
+  }
+]
