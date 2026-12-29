@@ -59,7 +59,7 @@ Each JSON Schema lists common fields. A page may omit some of them.
 
 ### `product`
 
-One record per variant. Both `rating_count` and `stars` contain the text shown on the page.
+One record per variant. `rating_count` and `stars` contain the text shown on the page. Keys in `info_table` are product detail labels.
 
 ```json
 {
@@ -75,7 +75,10 @@ One record per variant. Both `rating_count` and `stars` contain the text shown o
       "style": {"type": "string"},
       "features": {"type": "array", "items": {"type": "string"}},
       "images": {"type": "array", "items": {"type": "string"}},
-      "info_table": {"type": "object"}
+      "info_table": {
+        "type": "object",
+        "additionalProperties": {"type": ["string", "null"]}
+      }
     }
   }
 }
@@ -108,7 +111,7 @@ Each result has separate fields for the displayed price and the crossed-out list
 <details>
 <summary><code>reviews</code> · text, title, location_and_date, verified</summary>
 
-Each record describes a review visible on the product page.
+A review can have text without a title, date or star rating.
 
 ```json
 {
@@ -117,10 +120,10 @@ Each record describes a review visible on the product page.
     "type": "object",
     "properties": {
       "text": {"type": "string"},
-      "title": {"type": "string"},
-      "location_and_date": {"type": "string"},
+      "title": {"type": ["string", "null"]},
+      "location_and_date": {"type": ["string", "null"]},
       "verified": {"type": "boolean"},
-      "rating": {"type": "number"}
+      "rating": {"type": ["number", "null"]}
     }
   }
 }
