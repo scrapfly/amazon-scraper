@@ -9,7 +9,7 @@
 
 Look up a product by URL, collect search results or read reviews visible on a product page. Start with the [Amazon scraper guide](https://scrapfly.io/blog/posts/how-to-scrape-amazon) for a walkthrough, or try the local example below.
 
-[Source and contributions](https://github.com/scrapfly/scrapfly-scrapers/tree/main/amazon-scraper) · [Test results](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/amazon-scraper.md) · [License](LICENSE)
+[Extracted fields](#extracted-fields) · [Source and contributions](https://github.com/scrapfly/scrapfly-scrapers/tree/main/amazon-scraper) · [Test results](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/amazon-scraper.md) · [License](LICENSE)
 
 ## Try the example offline
 
@@ -45,7 +45,7 @@ python run.py reviews "$PRODUCT_URL"
 
 Live requests use [API credits](https://scrapfly.io/pricing). A product lookup can fetch more pages for variants. Search is limited to one page here. Reviews come from the product page and can require up to six attempts. Review pagination and sign-in are unsupported.
 
-## Inputs and output
+## Inputs
 
 | Input | Meaning | Required | Default |
 |---|---|---|---|
@@ -53,17 +53,80 @@ Live requests use [API credits](https://scrapfly.io/pricing). A product lookup c
 | URL | Public HTTPS URL for that mode | Yes | None |
 | `SCRAPFLY_KEY` | API key for live runs | Live only | None |
 
-Product records include these fields.
+## Extracted fields
 
-| Field | Type | Missing value behavior |
-|---|---|---|
-| `asin`, `name` | Strings | Treat empty identifiers or names as incomplete records |
-| `style`, `description` | Strings | Empty when unavailable |
-| `stars`, `rating_count` | Text | Keep missing ratings separate from zero |
-| `features`, `images` | Lists | May be empty |
-| `info_table` | Object | Keys vary across products |
+Each JSON Schema lists common fields. A page may omit some of them.
 
-Search results include a title, URL, prices, rating and an integer or null `rating_count`. Review records include `title`, `text`, `rating`, `verified` and `location_and_date`.
+### `product`
+
+One record per variant. Both `rating_count` and `stars` contain the text shown on the page.
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {"type": "string"},
+      "asin": {"type": "string"},
+      "description": {"type": "string"},
+      "stars": {"type": "string"},
+      "rating_count": {"type": "string"},
+      "style": {"type": "string"},
+      "features": {"type": "array", "items": {"type": "string"}},
+      "images": {"type": "array", "items": {"type": "string"}},
+      "info_table": {"type": "object"}
+    }
+  }
+}
+```
+
+<details>
+<summary><code>search</code> · url, title, price, real_price</summary>
+
+Each result has separate fields for the displayed price and the crossed-out list price. The rating count is numeric when available.
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "url": {"type": "string"},
+      "title": {"type": ["string", "null"]},
+      "price": {"type": ["string", "null"]},
+      "real_price": {"type": ["string", "null"]},
+      "rating": {"type": ["number", "null"]},
+      "rating_count": {"type": ["integer", "null"]}
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>reviews</code> · text, title, location_and_date, verified</summary>
+
+Each record describes a review visible on the product page.
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "text": {"type": "string"},
+      "title": {"type": "string"},
+      "location_and_date": {"type": "string"},
+      "verified": {"type": "boolean"},
+      "rating": {"type": "number"}
+    }
+  }
+}
+```
+
+</details>
 
 ## Troubleshooting
 
